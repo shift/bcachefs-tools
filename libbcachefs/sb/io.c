@@ -24,6 +24,7 @@
 #include "sb/counters.h"
 #include "sb/downgrade.h"
 #include "sb/errors.h"
+#include "sb/key_labels.h"
 #include "sb/members.h"
 #include "sb/io.h"
 
