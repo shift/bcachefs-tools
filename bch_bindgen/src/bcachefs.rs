@@ -63,6 +63,21 @@ impl bch_sb {
             }
         }
     }
+
+    pub fn key_labels(&self) -> Option<&bch_sb_field_key_labels> {
+        unsafe {
+            let ptr = bch2_sb_field_get_id(
+                self as *const _ as *mut _,
+                bch_sb_field_type::BCH_SB_FIELD_key_labels,
+            ) as *const u8;
+            if ptr.is_null() {
+                None
+            } else {
+                let offset = offset_of!(bch_sb_field_key_labels, field);
+                Some(&*((ptr.sub(offset)) as *const _))
+            }
+        }
+    }
     pub fn uuid(&self) -> uuid::Uuid {
         uuid::Uuid::from_bytes(self.user_uuid.b)
     }
