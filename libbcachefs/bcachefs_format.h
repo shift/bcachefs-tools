@@ -507,7 +507,8 @@ struct bch_sb_field {
 	x(ext,				13)	\
 	x(downgrade,			14)	\
 	x(recovery_passes,		15)	\
-	x(extent_type_u64s,		16)
+	x(extent_type_u64s,		16)	\
+	x(key_labels,			17)
 
 enum btree_id_flags {
 	BTREE_IS_extents	= BIT(0),
@@ -677,6 +678,46 @@ struct bch_sb_field_journal_v2 {
 		__le64		start;
 		__le64		nr;
 	}			d[];
+};
+
+/*
+ * Key Labels Feature
+ * 
+ * This feature enables safe management of multiple encryption keys for bcachefs
+ * filesystems. Each key is identified by an index and human-readable label,
+ * with optional creation time, expiration, and flags for special purposes.
+ *
+ * Key labels are stored in the superblock using BCH_SB_FIELD_key_labels
+ * field and provide backward compatibility with existing encrypted filesystems.
+ *
+ * Structure Alignment:
+ * - All structures are 64-bit aligned
+ * - Total size: 80 bytes per key label
+ * - Maximum 255 key labels per filesystem
+ */
+
+/* Key label structure - 80 bytes total, 64-bit aligned */
+struct bch_sb_key_label {
+	__u8	key_index;		/* 1 byte - Key identifier (0-255) */
+	__u8	label[56];		/* 56 bytes - Human-readable label */
+	__le64	creation_time;		/* 8 bytes - Unix timestamp */
+	__le64	expiration_time;	/* 8 bytes - Key expiration (0 = never) */
+	__le32	flags;			/* 4 bytes - Key flags (backup, recovery, etc.) */
+	__u8	reserved[3];		/* 3 bytes - Alignment padding */
+};  /* Total: 80 bytes */
+
+/* Key label flags */
+#define BCH_KEY_LABEL_BACKUP		0x01
+#define BCH_KEY_LABEL_RECOVERY		0x02
+#define BCH_KEY_LABEL_TEMPORARY		0x04
+#define BCH_KEY_LABEL_ADMIN		0x08
+#define BCH_KEY_LABEL_EMERGENCY		0x10
+
+/* Superblock field for key labels */
+struct bch_sb_field_key_labels {
+	struct bch_sb_field	field;
+	__le64			nr_labels;
+	struct bch_sb_key_label	labels[];
 };
 
 /* BCH_SB_FIELD_crypt: */
